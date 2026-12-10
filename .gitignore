@@ -1,0 +1,14 @@
+.env*
+!.env.example
+.venv*/
+.uv-cache/
+.checkpoints/
+data/
+notebook/
+.streamlit/secrets.toml
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.local/
+

@@ -1,0 +1,67 @@
+[
+  [
+    "How long can I borrow a book?",
+    "library.txt",
+    "fourteen days"
+  ],
+  [
+    "Where do I drop off books after closing time?",
+    "library.txt",
+    "east entrance"
+  ],
+  [
+    "How many people are needed to reserve a study room?",
+    "library.txt",
+    "three students"
+  ],
+  [
+    "When do I return a borrowed sensor kit?",
+    "robotics.txt",
+    "Monday morning"
+  ],
+  [
+    "What are the judges looking for on demonstration day?",
+    "robotics.txt",
+    "reliability"
+  ],
+  [
+    "What must I do before using the electronics bench?",
+    "robotics.txt",
+    "safety induction"
+  ],
+  [
+    "What keeps leaves out of the rainwater tanks?",
+    "garden.txt",
+    "mesh filter"
+  ],
+  [
+    "How often should I turn the compost?",
+    "garden.txt",
+    "every Saturday"
+  ],
+  [
+    "When does the seed swap happen?",
+    "garden.txt",
+    "first Sunday"
+  ],
+  [
+    "Who won the cricket world cup?",
+    null,
+    null
+  ],
+  [
+    "What is the price of bitcoin?",
+    null,
+    null
+  ],
+  [
+    "Give me a recipe for chocolate cake.",
+    null,
+    null
+  ],
+  [
+    "What is the distance between Mars and Venus?",
+    null,
+    null
+  ]
+]

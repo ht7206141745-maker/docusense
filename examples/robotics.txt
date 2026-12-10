@@ -1,0 +1,10 @@
+Robotics club workshop notes
+
+Joining the workshop
+New members complete a safety induction before using the electronics bench. A mentor demonstrates the emergency power switch and shows where the protective glasses are kept.
+
+Equipment loans
+The club lends sensor kits for weekend projects. Record the kit serial number in the equipment register before taking it home. Return the kit on Monday morning with the battery disconnected.
+
+Demonstration day
+Teams submit a two-minute demonstration video and a one-page wiring diagram. The judges score reliability, clarity of explanation and the quality of the team's measurements.
