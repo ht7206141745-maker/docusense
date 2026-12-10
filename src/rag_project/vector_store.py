@@ -16,9 +16,10 @@ class Entry:
 
 
 class VectorStore:
-    def __init__(self, encoder):
+    def __init__(self, encoder, client=None):
         self.encoder = encoder
-        client = chromadb.EphemeralClient()
+        if client is None:
+            client = chromadb.EphemeralClient()
         name = "library-" + uuid4().hex
         self.collection = client.create_collection(
             name, embedding_function=None, configuration={"hnsw": {"space": "cosine"}}

@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 import streamlit as st
+import chromadb
 from dotenv import load_dotenv
 
 from rag_project.data_loader import FORMATS
@@ -20,6 +21,14 @@ st.set_page_config(page_title="Folio · Document assistant", page_icon="📖", l
 @st.cache_resource
 def encoder():
     return create_encoder()
+
+
+@st.cache_resource
+def database():
+    # Initialize Chroma once, even when multiple browser sessions start together.
+    os.environ.setdefault("TOKIO_WORKER_THREADS", "2")
+    os.environ.setdefault("RAYON_NUM_THREADS", "2")
+    return chromadb.EphemeralClient()
 
 
 def api_key():
@@ -42,7 +51,7 @@ def show_evidence(answer, hits):
 
 
 if "library" not in st.session_state:
-    st.session_state.library = VectorStore(encoder())
+    st.session_state.library = VectorStore(encoder(), database())
     st.session_state.turns = []
 library = st.session_state.library
 turns = st.session_state.turns
