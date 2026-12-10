@@ -1,6 +1,5 @@
 """Run with streamlit run app.py from the project directory."""
 import os
-import re
 from pathlib import Path
 
 import streamlit as st
@@ -9,7 +8,7 @@ from dotenv import load_dotenv
 
 from docusense.data_loader import FORMATS
 from docusense.embeddings import create_encoder
-from docusense.rag_pipeline import REFUSAL, answer_lines, create_llm, location
+from docusense.rag_pipeline import REFUSAL, answer_lines, citation_ids, create_llm, location
 from docusense.retriever import resolve_question, retrieve
 from docusense.vector_store import VectorStore
 
@@ -41,7 +40,7 @@ def api_key():
 
 
 def show_evidence(answer, hits):
-    cited = sorted({int(i) for i in re.findall(r"\[(\d+)\]", answer)})
+    cited = sorted(set(citation_ids(answer)))
     if cited:
         with st.expander("Read supporting passages"):
             for i in cited:

@@ -8,6 +8,10 @@ REFUSAL = "I couldn’t find enough evidence in your documents to answer that."
 MODEL = "openai/gpt-oss-20b"
 
 
+def citation_ids(text):
+    return [int(value) for value in re.findall(r"\[(\d+)\]", text)]
+
+
 def location(meta):
     parts = [meta["source"]]
     for field in ("page", "sheet", "row"):
@@ -34,8 +38,8 @@ def answer_lines(question, hits, llm):
     emitted = False
 
     def valid(line):
-        ids = re.findall(r"\[(\d+)\]", line)
-        return ids and all(1 <= int(i) <= len(hits) for i in ids)
+        ids = citation_ids(line)
+        return ids and all(1 <= i <= len(hits) for i in ids)
 
     for token in llm.stream(messages):
         if isinstance(token.content, str):

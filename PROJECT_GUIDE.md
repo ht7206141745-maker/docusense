@@ -20,7 +20,7 @@ Load the demo library and ask “How long can I borrow a book?” The parser rea
 | `tests/test_project.py` | Exercises parsers, source locations, management, isolation, failed replacements, retrieval, abstention, streaming and Streamlit interaction without API charges. |
 | `evaluation/` | `questions.json` pairs each query with its expected source and answer phrase. An unrelated question uses null labels. `evaluate.py` computes cosine scores against the example chunks for every configuration. `live_smoke.py` checks an actual demo answer and citation with Groq. |
 
-The project metadata declares compatible package ranges. The lockfile records the specific resolved versions. The Streamlit configuration sets the upload size and color theme. Original PDFs, notes, notebooks and the legacy index live outside Git on the development machine.
+The project metadata declares compatible package ranges. The lockfile records the specific resolved versions. The Streamlit configuration sets the upload size and color theme. The three synthetic files in `examples/` supply the demo and evaluation corpus. For local folder sync, place your own documents in the optional, Git-ignored `data/` directory.
 
 ## Interview questions
 
@@ -52,4 +52,4 @@ The project metadata declares compatible package ranges. The lockfile records th
 
 ## Demo checklist
 
-Start with the loan question. Open its source. Upload one of the local PDFs to demonstrate physical page numbering. Replace a file and ask about the new text. Finish with an unrelated question. Explain the small evaluation set and show the test command in the README if asked how you verified the result.
+Start with the loan question. Open its source. Upload a text-based PDF of your choice to demonstrate physical page numbering. Replace a file and ask about the new text. Finish with an unrelated question. Explain the small evaluation set and show the test command in the README if asked how you verified the result.

@@ -75,6 +75,7 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. T
 ```powershell
 git clone https://github.com/ht7206141745-maker/docusense.git
 cd docusense
+$env:UV_PROJECT_ENVIRONMENT = ".venv-app"
 uv sync --locked
 Copy-Item .env.example .env
 ```
@@ -85,7 +86,7 @@ Set `GROQ_API_KEY` in your local `.env` to a key from the [Groq Console](https:/
 uv run --locked streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit. The first indexing request downloads the roughly 80 MB MiniLM model. On macOS or Linux, use `cp .env.example .env` in place of `Copy-Item`.
+Open the local URL printed by Streamlit. The first indexing request downloads the roughly 80 MB MiniLM model. On macOS or Linux, set the app environment with `export UV_PROJECT_ENVIRONMENT=.venv-app` and use `cp .env.example .env` in place of `Copy-Item`.
 
 ## Testing and evaluation
 
