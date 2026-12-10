@@ -1,4 +1,4 @@
-# Explaining Folio in an interview
+# Explaining DocuSense in an interview
 
 “I built a document assistant that retrieves passages before asking a language model to answer. Each citation opens the exact text sent to the model. I tested what happens when a file changes, when the answer is missing, and when a user asks a follow-up.”
 

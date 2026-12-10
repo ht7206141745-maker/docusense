@@ -7,15 +7,15 @@ import streamlit as st
 import chromadb
 from dotenv import load_dotenv
 
-from rag_project.data_loader import FORMATS
-from rag_project.embeddings import create_encoder
-from rag_project.rag_pipeline import REFUSAL, answer_lines, create_llm, location
-from rag_project.retriever import resolve_question, retrieve
-from rag_project.vector_store import VectorStore
+from docusense.data_loader import FORMATS
+from docusense.embeddings import create_encoder
+from docusense.rag_pipeline import REFUSAL, answer_lines, create_llm, location
+from docusense.retriever import resolve_question, retrieve
+from docusense.vector_store import VectorStore
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
-st.set_page_config(page_title="Folio · Document assistant", page_icon="📖", layout="centered")
+st.set_page_config(page_title="DocuSense · Document assistant", page_icon="📖", layout="centered")
 
 
 @st.cache_resource
@@ -110,7 +110,7 @@ with st.sidebar:
             st.rerun()
     st.caption("Your library lasts for this browser session. Asking a question sends the question and matching passages to Groq.")
 
-st.title("Folio")
+st.title("DocuSense")
 st.subheader("Ask your documents")
 if not library.files:
     st.info("Add files in the sidebar, or load the demo and ask “How long can I borrow a book?”")

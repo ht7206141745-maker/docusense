@@ -1,5 +1,5 @@
 [project]
-name = "rag-project"
+name = "docusense"
 version = "0.2.0"
 description = "A source-grounded document assistant for small research libraries"
 readme = "README.md"

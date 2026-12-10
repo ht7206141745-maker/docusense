@@ -10,10 +10,10 @@ from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 from streamlit.testing.v1 import AppTest
 
-from rag_project.data_loader import load_document, split_documents
-from rag_project.rag_pipeline import REFUSAL, answer_lines, location
-from rag_project.retriever import resolve_question, retrieve
-from rag_project.vector_store import VectorStore
+from docusense.data_loader import load_document, split_documents
+from docusense.rag_pipeline import REFUSAL, answer_lines, location
+from docusense.retriever import resolve_question, retrieve
+from docusense.vector_store import VectorStore
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -106,8 +106,8 @@ class SearchTests(unittest.TestCase):
 
 
 class InterfaceTests(unittest.TestCase):
-    @patch("rag_project.rag_pipeline.create_llm", return_value=FakeChat())
-    @patch("rag_project.embeddings.create_encoder", return_value=encoder)
+    @patch("docusense.rag_pipeline.create_llm", return_value=FakeChat())
+    @patch("docusense.embeddings.create_encoder", return_value=encoder)
     @patch.dict("os.environ", {"GROQ_API_KEY": "test-only"})
     def test_upload_chat_followup_and_remove(self, *_):
         app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()

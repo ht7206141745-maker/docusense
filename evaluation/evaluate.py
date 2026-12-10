@@ -4,8 +4,8 @@ from pathlib import Path
 
 import numpy as np
 
-from rag_project.data_loader import load_document, split_documents
-from rag_project.embeddings import create_encoder
+from docusense.data_loader import load_document, split_documents
+from docusense.embeddings import create_encoder
 
 ROOT = Path(__file__).resolve().parents[1]
 

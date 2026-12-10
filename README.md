@@ -1,6 +1,6 @@
-# Folio | Document Q&A
+# DocuSense | Document Q&A
 
-Folio is a small retrieval-augmented generation (RAG) app. Upload a handbook or research paper, ask a question, then open the cited passage to check the answer.
+DocuSense is a small retrieval-augmented generation (RAG) app. Upload a handbook or research paper, ask a question, then open the cited passage to check the answer.
 
 ## Run on Windows
 
