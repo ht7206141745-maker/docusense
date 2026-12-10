@@ -1,76 +1,107 @@
-# DocuSense | Document Q&A
+# DocuSense
 
-DocuSense is a small retrieval-augmented generation (RAG) app. Upload a handbook or research paper, ask a question, then open the cited passage to check the answer.
+[**Open the live application**](https://docusense-ait-pune.streamlit.app/)
 
-## Run on Windows
+DocuSense is a document question-answering app built with retrieval-augmented generation (RAG). Upload files, ask a question, and inspect the passages behind the answer. It is designed for small document collections such as course notes, research papers, and handbooks.
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and open PowerShell in the project directory. The separate app environment preserves the existing notebook environment on a development machine.
+## Try the live demo
 
-```powershell
-$env:UV_PROJECT_ENVIRONMENT = ".venv-app"
-uv sync --locked
-uv run --locked streamlit run app.py
-```
-
-Open the local URL printed by Streamlit. Set `GROQ_API_KEY` in a local `.env` file or in Streamlit secrets. The checked-in `.env.example` shows the variable name. An existing configured key is sufficient. The first indexing request downloads the MiniLM model, approximately 80 MB. Later requests use the model cache. Development was tested on Windows x64 with Python 3.14.6.
-
-## Try it in two minutes
-
-1. Click **Load demo library** and ask **How long can I borrow a book?** The synthetic handbook gives a fourteen-day loan period.
-2. Open **Read supporting passages** and compare the answer with the excerpt.
-3. Click **Explain further**, then ask **What is the distance between Mars and Venus?** The second question should receive an insufficient-evidence response.
-4. Upload a revised document with the same name. Click **Index selected files**. Use **Remove from library** to discard an indexed document. Both actions clear earlier answers that could cite old text.
+1. Open the sidebar and select **Load demo library**.
+2. Ask **How long can I borrow a book?** The demo handbook gives a fourteen-day loan period.
+3. Expand **Read supporting passages** to verify the citation in `library.txt`.
 
 ## Features
 
-- Multi-file ingestion for PDF, TXT, DOCX, CSV, XLSX, JSON and JSONL. Local development also offers **Sync local data folder** to reconcile additions, edits and removals in `data/`.
-- SHA-256 content checks skip duplicate uploads. A replacement is searchable only after every new batch has been indexed.
-- Local CPU embeddings, cosine search and up to three evidence passages per question.
-- Line-by-line streaming with numbered citations, physical PDF pages starting at one, spreadsheet sheet and row references, and expandable evidence.
-- Browser-session libraries and up to twenty chat turns. A simple follow-up resolver carries the topic into short continuation questions.
-- Unrelated queries below the retrieval cutoff receive a local refusal. The generation prompt asks Groq to abstain when a retrieved passage lacks the answer.
+- **Multi-file uploads** for PDF, TXT, DOCX, CSV, XLSX, JSON, and JSONL.
+- **Document management** with SHA-256 duplicate detection, same-name replacement, and removal. The app indexes a replacement before making it searchable.
+- **Streaming answers with citations** that open the supporting excerpts. PDF citations use one-based physical page numbers. Spreadsheet citations include sheet and row.
+- **Session-based chat** with separate document libraries, recent conversation history, and an **Explain further** follow-up.
+- **Insufficient-evidence handling** that skips the model call when no passage meets the retrieval cutoff.
 
-## Architecture
+## Technology stack
+
+| Layer | Technology |
+| --- | --- |
+| App | Python, Streamlit, Streamlit Community Cloud |
+| Parsing | pypdf, docx2txt, openpyxl, Python standard library |
+| Chunking and model integration | LangChain Core, LangChain Text Splitters, LangChain Groq |
+| Embeddings | all-MiniLM-L6-v2 via ONNX Runtime on CPU, 384 dimensions |
+| Vector search | ChromaDB with cosine similarity |
+| Answer generation | OpenAI GPT-OSS-20B through Groq |
+| Dependency management | uv and `uv.lock` |
+
+## RAG architecture
 
 ```mermaid
 flowchart LR
-    A[Uploads or demo files] --> B[Parse with source locations]
-    B --> C[Split within each source location]
-    C --> D[Local MiniLM embeddings]
-    D --> E[(Session Chroma collection)]
-    Q[Question and optional previous topic] --> F[Embed question and search]
-    E --> F
-    F -->|Below cutoff| R[Insufficient evidence]
-    F -->|Matching passages| G[Groq GPT-OSS-20B]
-    G --> H[Validate citation numbers and stream lines]
-    H --> I[Answer and source excerpts]
+    A["Upload or load demo files"] --> B["Parse text and record source locations"]
+    B --> C["Split text and embed with MiniLM"]
+    C --> D[("Session Chroma collection")]
+    Q["Question and optional prior topic"] --> E["Embed question and retrieve passages"]
+    D --> E
+    E -->|No match above cutoff| R["Insufficient evidence"]
+    E -->|Up to three matches| G["Groq GPT-OSS-20B"]
+    G --> V["Check citation IDs and stream answer"]
+    V --> S["Show cited source excerpts"]
 ```
 
-## Test and evaluate
+Parsing keeps each PDF page separate so chunks retain precise source locations. The app uses 320-character chunks with zero overlap and a cosine similarity cutoff of 0.32. Citation validation checks that each displayed reference points to a retrieved passage. Readers can open the excerpt to check whether it supports the claim.
 
-Run these after setting the environment variable in the setup instructions.
+## Folder structure
+
+```text
+docusense/
+├── app.py                      # Streamlit entry point
+├── src/docusense/
+│   ├── data_loader.py          # Parse files and split source text
+│   ├── embeddings.py           # Load the CPU embedding model
+│   ├── vector_store.py         # Manage Chroma collections and documents
+│   ├── retriever.py            # Resolve short follow-ups and search
+│   └── rag_pipeline.py         # Generate answers and validate citations
+├── examples/                   # Three synthetic demo documents
+├── evaluation/                 # Labeled questions and evaluation scripts
+├── tests/                      # Automated checks
+├── .streamlit/config.toml      # Theme and upload-size limit
+├── .env.example                # Empty credential template
+├── pyproject.toml              # Package metadata and dependencies
+├── uv.lock                     # Resolved dependency versions
+└── PROJECT_GUIDE.md            # Code walkthrough and interview preparation
+```
+
+## Run locally
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. The project pins Python 3.14 and supports Python 3.12 through 3.14.
+
+```powershell
+git clone https://github.com/ht7206141745-maker/docusense.git
+cd docusense
+uv sync --locked
+Copy-Item .env.example .env
+```
+
+Set `GROQ_API_KEY` in your local `.env` to a key from the [Groq Console](https://console.groq.com/keys). Git ignores `.env`. If you already have a local `.env`, use it and skip the copy step.
+
+```powershell
+uv run --locked streamlit run app.py
+```
+
+Open the local URL printed by Streamlit. The first indexing request downloads the roughly 80 MB MiniLM model. On macOS or Linux, use `cp .env.example .env` in place of `Copy-Item`.
+
+## Testing and evaluation
 
 ```powershell
 uv run --locked python -m unittest discover -s tests -v
 uv run --locked python evaluation/evaluate.py
 ```
 
-The tests use real Chroma and controlled embeddings and model responses. The evaluator uses real MiniLM vectors and compares 20 combinations on nine evidence questions and four unrelated questions. At 320 characters, zero overlap and a 0.32 cutoff, the expected passage ranked first on 9/9 and all 4 unrelated queries were rejected. The old 150/30 split at 0.20 scored 4/9 at rank one and rejected 2/4. These are tuning-set counts on three short synthetic documents. Generalization to longer papers needs a separate test set.
+The automated tests cover document parsing, page references, duplicate detection, replacement, deletion, session isolation, and the chat flow. The evaluation compares 20 retrieval settings using real MiniLM embeddings. The selected settings put the expected evidence first for **9 of 9** answerable questions and rejected **4 of 4** unrelated questions on the three-document synthetic tuning set.
 
-An optional live check runs the demo through Streamlit and makes a request with your configured Groq account. Run `uv run --locked python evaluation/live_smoke.py` when you intend to use API quota.
+For an optional end-to-end check using Groq quota, run `uv run --locked python evaluation/live_smoke.py`.
 
-## Deploy on Streamlit Community Cloud
+## Deployment and data handling
 
-1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) with the GitHub account that owns the project. Authorize access to the app repository.
-2. Choose **Create app**, the repository, branch `main`, and entry point `app.py`.
-3. In **Advanced settings**, select Python 3.14 if available or 3.12 within the supported range. Set `GROQ_API_KEY = "your-key"` in **Secrets** using the platform's secure editor. Use an account on Groq's free plan to keep the demo free.
-4. Deploy. Community Cloud recognizes `uv.lock` for Python dependency installation. Load the demo and verify the loan-period question and its source. The first model download needs outbound network access.
-5. Open the resulting app URL in a separate browser session and confirm its library starts empty.
+On Streamlit Community Cloud, deploy the `main` branch with `app.py` as the entry point. The host installs dependencies from `uv.lock`. Configure `GROQ_API_KEY` in **Advanced settings → Secrets** before deploying. [Streamlit Secrets documentation](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management)
 
-The repository excludes local credentials, original documents, learning notebooks, model environments, checkpoints and generated indexes. The deployable dataset consists only of the three synthetic example files. A public demo uses the owner's Groq quota. A session ending or the host restarting clears uploads and chat. Questions and selected excerpts go to Groq when an answer is requested. The app accepts up to 12 files per session, 10 MB per file and 600 passages per file. Scanned PDFs require OCR before upload.
+Parsing, embeddings, and retrieval run on the app host. The question and retrieved excerpts go to Groq for answer generation. Uploads and chat history are scoped to the browser session. The included demo documents are synthetic. Each session supports up to 12 documents, with limits of 10 MB and 600 passages per file. Scanned PDFs need OCR before upload.
 
-## Implementation notes
-
-Direct readers replace the application’s `langchain-community` loaders. The app keeps LangChain's document type, recursive splitter and Groq integration. Chroma’s ONNX implementation runs the same 384-dimensional all-MiniLM-L6-v2 locally and removes the app's PyTorch requirement. Unused FAISS, PyMuPDF, the LangChain umbrella package and notebook-only dependencies were removed from the app lockfile. The original learning notebooks can still use their original environment.
-
-See [the project guide](PROJECT_GUIDE.md) for the module walkthrough, interview answers and resume bullets. Implementation references include [Chroma embeddings](https://docs.trychroma.com/docs/embeddings/embedding-functions), [Chroma distance configuration](https://docs.trychroma.com/docs/collections/configure), [MiniLM model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), [LangChain splitter](https://docs.langchain.com/oss/python/integrations/splitters/recursive_text_splitter), [LangChain Groq](https://docs.langchain.com/oss/python/integrations/chat/groq), [Groq model listing](https://console.groq.com/docs/model/openai/gpt-oss-20b), [Groq reasoning parameters](https://console.groq.com/docs/reasoning), [pypdf text extraction](https://pypdf.readthedocs.io/en/stable/user/extract-text.html), [Streamlit Cloud dependencies](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies) and [Cloud secrets](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
+[Project guide](PROJECT_GUIDE.md)
